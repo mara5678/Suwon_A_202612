@@ -317,6 +317,7 @@
   <main class="main-content">
     <section id="view-route" class="view">
       <div id="routeDayMapCard" class="leaflet-card" style="display:none;">
+        <div class="map-card-head" id="routeDayMapHead"></div>
         <div class="route-map-stage">
           <div id="routeDayMap"></div>
           <div class="map-layer-pill">
@@ -376,7 +377,6 @@
         <div class="map-hint-bar">
           오픈스트리트맵 한국 타일 기반 · <b>691개 실좌표 개별 핀</b>(동일 좌표는 숫자 묶음). 핀을 탭해 방문완료 체크·네이버지도 핀 열기를 바로 실행하세요.
         </div>
-        <div class="map-card-actions" id="leafletActions"></div>
       </div>
     </section>
 
@@ -400,7 +400,7 @@
     </button>
     <button type="button" class="nav-btn" data-tab="maps">
       <svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-      <span>경로 지도</span>
+      <span>전체 경로</span>
     </button>
     <button type="button" class="nav-btn" data-tab="route">
       <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -624,6 +624,14 @@
     return c;
   }
   function getDayPoints(d) { return d === 0 ? POINTS : POINTS.filter(p => p[1] === d); }
+  function getDayPhotos(d) {
+    const out = [];
+    getDayPoints(d).forEach(p => {
+      const arr = photosBySeq[String(p[0])] || [];
+      arr.forEach(it => out.push(it));
+    });
+    return out;
+  }
 
   /* ---------- IndexedDB ---------- */
   function openPhotoDB() {
@@ -909,7 +917,8 @@
   }
   function renderDayChips() {
     const box = document.getElementById('dayChips'); if (!box) return;
-    let html = `<button type="button" class="day-chip${state.day===0?' active':''}" data-day="0" style="--chip-color:#0F172A">전체</button>`;
+    if (state.day < 1 || state.day > TOTAL_DAYS) state.day = 1;
+    let html = '';
     for (let d = 1; d <= TOTAL_DAYS; d++) {
       const pts = getDayPoints(d), done = countDone(pts), c = DAY_COLORS[d] || '#1565C0';
       html += `<button type="button" class="day-chip${state.day===d?' active':''}" data-day="${d}" style="--chip-color:${c}"><span class="day-dot"></span>${d}일차 (${done}/${pts.length})</button>`;
@@ -942,13 +951,37 @@
     }
     const pts = getDayPoints(state.day), done = countDone(pts), pct = pts.length ? Math.round((done / pts.length) * 100) : 0;
     const wk = pts.filter(p => p[6] === 1).length, car = pts.length - wk, dist = STATS.day_dists_km[String(state.day)] || 0;
-    const c = DAY_COLORS[state.day] || '#1565C0', dRoads = (STATS.day_roads[String(state.day)] || []).join(' → ');
+    const dNum = state.day;
+    const c = DAY_COLORS[dNum] || '#1565C0', dRoads = (STATS.day_roads[String(dNum)] || []).join(' → ');
     const tRange = pts.length ? `${pts[0][2]}~${pts[pts.length-1][3]}` : '07:30~18:00';
+    const dayPhotos = getDayPhotos(dNum);
     box.innerHTML = `<div class="day-banner" style="border-left-color:${c}">
-      <div class="day-banner-top"><span class="day-banner-title" style="color:${c}">${state.day}일차 · ${pts.length}개</span><span class="day-banner-stat">${dist} km · ${done}/${pts.length} (${pct}%)</span></div>
+      <div class="day-banner-top"><span class="day-banner-title" style="color:${c}">${dNum}일차 · ${pts.length}개</span><span class="day-banner-stat">${dist} km · ${done}/${pts.length} (${pct}%)</span></div>
       <div class="day-banner-hubs">${tRange} (점심 12:00~13:00) · ${dRoads}</div>
       <div class="mini-bar"><span style="width:${pct}%;background:${c}"></span></div>
+      <button type="button" id="dayExportZipBtn" class="primary-action" style="margin-top:6px;min-height:40px;font-size:12.5px;background:${c};">${dNum}일차 저장된 사진 ZIP 일괄 다운로드 (${dayPhotos.length}장)</button>
     </div>`;
+    const dzb = document.getElementById('dayExportZipBtn');
+    if (dzb) dzb.addEventListener('click', async () => {
+      const targetDay = state.day;
+      const all = getDayPhotos(targetDay);
+      if (!all.length) { showToast(`${targetDay}일차에 저장된 사진이 없습니다`); return; }
+      dzb.disabled = true;
+      showToast(`${targetDay}일차 ZIP 생성 중... (${all.length}장)`);
+      try {
+        const zb = await buildZipBlob(all);
+        const u = URL.createObjectURL(zb), dt = new Date();
+        const stamp = `${dt.getFullYear()}${String(dt.getMonth()+1).padStart(2,'0')}${String(dt.getDate()).padStart(2,'0')}`;
+        const a = document.createElement('a'); a.href = u; a.download = `수원시_방문동선_A조_${targetDay}일차_사진_${stamp}.zip`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(u), 1000);
+        showToast(`${targetDay}일차 사진 ${all.length}장 ZIP 저장 완료`);
+      } catch (e) {
+        showToast(`${targetDay}일차 ZIP 생성 실패`);
+      } finally {
+        dzb.disabled = false;
+      }
+    });
   }
   function getFilteredPoints() {
     const q = state.query.trim().toLowerCase();
@@ -1069,6 +1102,13 @@
       return;
     }
     card.style.display = 'block';
+    const rHead = document.getElementById('routeDayMapHead');
+    if (rHead) {
+      const pts = getDayPoints(state.day), dr = (STATS.day_roads[String(state.day)] || []).join(' → ');
+      const col = DAY_COLORS[state.day] || '#1565C0';
+      rHead.style.borderLeftColor = col;
+      rHead.innerHTML = `<h2 class="map-card-title" style="color:${col}">${state.day}일차 경로 지도</h2><p class="map-card-desc">${pts.length}개 · ${STATS.day_dists_km[String(state.day)] || 0} km · ${dr}</p>`;
+    }
     if (!ensureRouteMapInit()) return;
     applyRouteBasemap();
     rLayerGroup.clearLayers();
@@ -1080,7 +1120,7 @@
       }, 70);
     }
   }
-  function renderRouteView() { updateGlobalProgress(); renderDayChips(); renderFilterChips(); renderRouteDayMap(); renderDayBanner(); renderPointList(); }
+  function renderRouteView() { if (state.day < 1 || state.day > TOTAL_DAYS) state.day = 1; updateGlobalProgress(); renderDayChips(); renderFilterChips(); renderRouteDayMap(); renderDayBanner(); renderPointList(); }
 
   function renderVisitFilterChips() {
     const box = document.getElementById('visitFilterChips'); if (!box) return;
@@ -1208,39 +1248,23 @@
   }
   function renderMapsView() {
     const chips = document.getElementById('mapChips');
+    state.mapKey = 'all';
     if (chips) {
-      const items = [['all', '전체', '#0F172A']];
-      for (let d = 1; d <= TOTAL_DAYS; d++) items.push([String(d), `${d}일차`, DAY_COLORS[d] || '#1565C0']);
-      chips.innerHTML = items.map(([k, lbl, col]) =>
-        `<button type="button" class="day-chip${state.mapKey===k?' active':''}" data-mk="${k}" style="--chip-color:${col}"><span class="day-dot"></span>${lbl}</button>`
-      ).join('');
-      chips.querySelectorAll('.day-chip').forEach(b => b.addEventListener('click', () => { state.mapKey = b.dataset.mk; renderMapsView(); }));
+      chips.style.display = 'none';
+      chips.innerHTML = '';
     }
-    const head = document.getElementById('leafletHead'), acts = document.getElementById('leafletActions');
-    const isAll = state.mapKey === 'all', dNum = isAll ? 0 : Number(state.mapKey);
-    const col = isAll ? '#0F172A' : (DAY_COLORS[dNum] || '#1565C0');
+    const head = document.getElementById('leafletHead');
+    const col = '#0F172A';
     if (head) {
       head.style.borderLeftColor = col;
-      if (isAll) head.innerHTML = `<h2 class="map-card-title" style="color:${col}">전체 ${TOTAL_DAYS}일 OSM 무료도로 경로</h2><p class="map-card-desc">691개 표지판 실좌표 · ${STATS.total_roads}개 도로 · ${STATS.total_dist_km} km</p>`;
-      else {
-        const pts = getDayPoints(dNum), dr = (STATS.day_roads[String(dNum)] || []).join(' → ');
-        head.innerHTML = `<h2 class="map-card-title" style="color:${col}">${dNum}일차 OSM 무료도로 경로</h2><p class="map-card-desc">${pts.length}개 · ${STATS.day_dists_km[String(dNum)]} km · ${dr}</p>`;
-      }
+      head.innerHTML = `<h2 class="map-card-title" style="color:${col}">전체 ${TOTAL_DAYS}일 OSM 무료도로 경로</h2><p class="map-card-desc">691개 표지판 실좌표 · ${STATS.total_roads}개 도로 · ${STATS.total_dist_km} km (일차별 경로는 동선 체크 탭에서 확인)</p>`;
     }
-    if (acts) {
-      acts.innerHTML = `<button type="button" class="ghost-btn" id="lfJumpBtn">${isAll?'전체 동선 체크 보기':`${dNum}일차 동선 체크 보기`}</button>`;
-      document.getElementById('lfJumpBtn').addEventListener('click', () => {
-        state.day = isAll ? 0 : dNum; state.filter = 'all'; state.query = '';
-        const inp = document.getElementById('searchInput'); if (inp) inp.value = '';
-        document.getElementById('searchClear').classList.remove('visible');
-        switchTab('route');
-      });
-    }
+
     if (!ensureLeafletInit()) return;
     applyBasemap(); lfLayerGroup.clearLayers();
     const bounds = [];
-    const days = isAll ? Array.from({length: TOTAL_DAYS}, (_,i) => i + 1) : [dNum];
-    populateDayLayers(lfLayerGroup, days, isAll).forEach(ll => bounds.push(ll));
+    const days = Array.from({length: TOTAL_DAYS}, (_,i) => i + 1);
+    populateDayLayers(lfLayerGroup, days, true).forEach(ll => bounds.push(ll));
     if (bounds.length) {
       lfBounds = L.latLngBounds(bounds);
       setTimeout(() => { if (lfMap) { lfMap.invalidateSize(); lfMap.fitBounds(lfBounds, { padding: [28, 28], maxZoom: 16 }); } }, 80);
