@@ -151,24 +151,27 @@
   .status-banner.info { background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF; }
   .card-footer { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .ref-meta { font-size: 11px; color: var(--muted); }
-  .card-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .card-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; width: 100%; justify-content: flex-end; }
   .cam-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    min-height: 36px; padding: 0 10px; border-radius: 9px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    min-height: 34px; padding: 0 9px; border-radius: 9px;
     background: #FFFFFF; color: #0F172A; border: 1px solid #CBD5E1;
-    font-size: 12px; font-weight: 800; white-space: nowrap; flex-shrink: 0; cursor: pointer;
+    font-size: 11px; font-weight: 800; white-space: nowrap; flex: 0 0 auto; cursor: pointer;
   }
   .cam-btn:active { transform: scale(0.96); background: #F1F5F9; }
-  .cam-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.1; }
+  .cam-btn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.1; }
   .cam-btn.has-photo { background: #EFF6FF; border-color: #93C5FD; color: #1D4ED8; }
   .naver-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    min-height: 36px; padding: 0 12px; border-radius: 9px;
-    background: var(--naver); color: var(--naver-fg); font-size: 12px; font-weight: 800;
-    text-decoration: none; white-space: nowrap; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    min-height: 34px; padding: 0 9px; border-radius: 9px;
+    background: var(--naver); color: var(--naver-fg); border: 1px solid var(--naver);
+    font-size: 11px; font-weight: 800; text-decoration: none; white-space: nowrap; flex: 0 0 auto;
+  }
+  .naver-btn.addr {
+    background: #FFFFFF; color: #029E48; border: 1px solid var(--naver);
   }
   .naver-btn:active { transform: scale(0.96); filter: brightness(0.95); }
-  .naver-btn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.3; }
+  .naver-btn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.3; }
   .load-more-btn {
     width: 100%; margin-top: 10px; min-height: 44px; border-radius: 12px;
     border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
@@ -473,7 +476,7 @@
       <ol class="guide-list">
         <li><b>홈 화면에 추가 (권장)</b>: Safari 하단 <b>공유 버튼 → 홈 화면에 추가</b>로 실행해야 일반 탭의 7일 미사용 자동 삭제를 피하고 데이터를 안정적으로 유지할 수 있습니다.</li>
         <li><b>촬영·자동 체크</b>: <b>동선 체크 → 사진 촬영 → 저장</b> 시 1 MB 이내·세로 1080px 이상 JPEG(90%)로 앱 내부에 저장되며 <b>방문완료</b>가 자동 체크됩니다. (순정 사진 앱에는 저장되지 않습니다.)</li>
-        <li><b>지도·주소검색</b>: <b>네이버지도</b>를 누르면 실좌표 핀이 바로 열리며, 위치가 다르면 <b>주소검색</b>으로 원본 주소를 검색할 수 있습니다.</li>
+        <li><b>지도(주소·좌표)</b>: <b>네이버 지도(좌표)</b>를 누르면 실좌표 핀이 바로 열리며, 위치가 다르면 <b>네이버 지도(주소)</b>로 원본 주소를 검색할 수 있습니다.</li>
         <li><b>기록·백업</b>: 이상 항목은 <b>특이사항</b> 버튼에 기록하고, 작업 후 <b>요약 → 데이터 관리</b>에서 <b>ZIP · CSV 내보내기</b>로 백업해 주세요.</li>
       </ol>
     </div>
@@ -481,7 +484,7 @@
       <ol class="guide-list">
         <li><b>홈 화면에 추가</b>: Chrome(또는 삼성 인터넷) 메뉴(<b>⋮</b>) → <b>홈 화면에 추가</b>로 실행하면 앱처럼 편하게 쓸 수 있습니다.</li>
         <li><b>촬영·자동 체크</b>: <b>동선 체크 → 사진 촬영 → 저장</b> 시 1 MB 이내·세로 1080px 이상 JPEG(90%)로 앱 내부에 저장되며 <b>방문완료</b>가 자동 체크됩니다. (기기 기본 카메라 설정에 따라 갤러리에도 원본이 남을 수 있습니다.)</li>
-        <li><b>지도·주소검색</b>: <b>네이버지도</b>를 누르면 네이버지도 앱 핀이 바로 열리며, 위치가 다르면 <b>주소검색</b>으로 원본 주소를 검색할 수 있습니다.</li>
+        <li><b>지도(주소·좌표)</b>: <b>네이버 지도(좌표)</b>를 누르면 네이버지도 앱의 실좌표 핀이 바로 열리며, 위치가 다르면 <b>네이버 지도(주소)</b>로 원본 주소를 검색할 수 있습니다.</li>
         <li><b>기록·백업</b>: 이상 항목은 <b>특이사항</b> 버튼에 기록하고, 작업 후 <b>요약 → 데이터 관리</b>에서 <b>ZIP · CSV 내보내기</b>로 백업해 주세요.</li>
       </ol>
     </div>
@@ -982,12 +985,12 @@
           <div class="card-footer">
             <div class="ref-links">
               <span class="ref-meta">p.${esc(p[15])} · 원본 #${esc(p[16])}</span>
-              <a class="text-link-btn" data-nsearch="${esc(p[12])}" data-nname="${esc(p[10])}" href="#">주소검색</a>
               <button type="button" class="text-link-btn memo${state.memos[String(seq)]?' has-memo':''}" data-memo-seq="${seq}">${state.memos[String(seq)]?'특이사항 수정':'특이사항'}</button>
             </div>
             <div class="card-actions">
               <button type="button" class="cam-btn${photos.length?' has-photo':''}" data-cam-seq="${seq}"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>${photos.length?`사진 (${photos.length})`:'사진 촬영'}</button>
-              <a class="naver-btn" data-nlat="${p[20]}" data-nlon="${p[21]}" data-nname="${esc(p[10])}" data-naddr="${esc(p[12])}" href="#"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>네이버지도</a>
+              <a class="naver-btn addr" data-nsearch="${esc(p[12])}" data-nname="${esc(p[10])}" href="#"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>네이버 지도(주소)</a>
+              <a class="naver-btn" data-nlat="${p[20]}" data-nlon="${p[21]}" data-nname="${esc(p[10])}" data-naddr="${esc(p[12])}" href="#"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>네이버 지도(좌표)</a>
             </div>
           </div>
         </div>
@@ -1140,7 +1143,10 @@
               <span class="ref-meta">${esc(p[11])}</span>
               <button type="button" class="text-link-btn memo${state.memos[String(seq)]?' has-memo':''}" data-vmemo-seq="${seq}">${state.memos[String(seq)]?'특이사항 수정':'특이사항'}</button>
             </div>
-            <a class="naver-btn" data-nlat="${p[20]}" data-nlon="${p[21]}" data-nname="${esc(p[10])}" data-naddr="${esc(p[12])}" href="#"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>네이버지도</a>
+            <div class="card-actions">
+              <a class="naver-btn addr" data-nsearch="${esc(p[12])}" data-nname="${esc(p[10])}" href="#"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>네이버 지도(주소)</a>
+              <a class="naver-btn" data-nlat="${p[20]}" data-nlon="${p[21]}" data-nname="${esc(p[10])}" data-naddr="${esc(p[12])}" href="#"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>네이버 지도(좌표)</a>
+            </div>
           </div>
         </div>
       </article>`;
